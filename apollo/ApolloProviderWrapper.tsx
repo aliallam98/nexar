@@ -13,7 +13,7 @@ import { apolloClient as baseClient } from "./client";
 // import { UAParser } from "ua-parser-js";
 import { version } from "../package.json";
 import { toast } from "sonner";
-import { useTranslation } from "react-i18next";
+import i18n from "../i18n";
 
 // Parse browser and OS info
 // const parser = new UAParser();
@@ -21,8 +21,7 @@ import { useTranslation } from "react-i18next";
 // const osName = parser.getOS().name || "UnknownOS";
 
 const ApolloProviderWrapper = ({ children }: { children: React.ReactNode }) => {
-  const {} = useAuth();
-  const { t, i18n } = useTranslation(["common"]);
+  const { } = useAuth();
 
   const authLink = useMemo(() => {
     return new ApolloLink((operation, forward) => {
@@ -66,7 +65,7 @@ const ApolloProviderWrapper = ({ children }: { children: React.ReactNode }) => {
       graphQLErrors?.[0]?.extensions?.code === "FORBIDDEN" &&
       graphQLErrors?.[0]?.extensions?.category === "PERMISSIONS"
     ) {
-      toast.error(t("forbidden"));
+      toast.error(i18n.t("forbidden"));
     }
     console.error(graphQLErrors, networkError);
   });
