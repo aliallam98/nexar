@@ -5,60 +5,38 @@ import { z } from "zod";
 
 // Function to create schemas with i18n support
 export function useAuthSchemas() {
-  const { t } = useTranslation("common");
+  const { t } = useTranslation();
 
   // Reusable password schema
   const passwordSchema = z
     .string()
-    .min(
-      8,
-      t("validation.minLength", { field: t("auth:common.password"), length: 8 })
-    )
-    .max(
-      100,
-      t("validation.maxLength", {
-        field: t("auth:common.password"),
-        length: 100,
-      })
-    );
-  // .regex(
-  //   /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d).*$/,
-  //   t("validation.passwordRequirements")
-  // );
+    .min(8, t("minLength", { field: t("passwordLabel"), length: 8 }))
+    .max(100, t("maxLength", { field: t("passwordLabel"), length: 100 }));
 
   // Sign up schema
   const signUpSchema = z.object({
     name: z
       .string()
-      .min(
-        2,
-        t("validation.minLength", { field: t("auth:common.name"), length: 2 })
-      ),
-    email: z.string().email(t("validation.email")),
+      .min(2, t("minLength", { field: t("nameLabel"), length: 2 })),
+    email: z.string().email(t("email")),
     password: passwordSchema,
   });
-  // .refine((data) => data.password === data.confirmPassword, {
-  //   message: t("validation.passwordMatch"),
-  //   path: ["confirmPassword"],
-  // });
 
   // Login schema
   const loginSchema = z.object({
-    email: z.string().email(t("validation.email")),
-    password: z
-      .string()
-      .min(1, t("validation.required", { field: t("auth:common.password") })),
+    email: z.string().email(t("email")),
+    password: z.string().min(1, t("required", { field: t("passwordLabel") })),
     rememberMe: z.boolean().optional(),
   });
 
   // Forgot password schema
   const forgotPasswordSchema = z.object({
-    email: z.string().email(t("validation.email")),
+    email: z.string().email(t("email")),
   });
 
   // Verify OTP schema
   const verifyOtpSchema = z.object({
-    otp: z.string().length(6, t("validation.invalidOtp")),
+    otp: z.string().length(6, t("invalidOtp")),
   });
 
   // Reset password schema
@@ -68,7 +46,7 @@ export function useAuthSchemas() {
       confirmPassword: z.string(),
     })
     .refine((data) => data.password === data.confirmPassword, {
-      message: t("validation.passwordMatch"),
+      message: t("passwordMatch"),
       path: ["confirmPassword"],
     });
 

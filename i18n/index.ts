@@ -41,7 +41,7 @@ i18n.use(initReactI18next).init({
   resources,
   lng: getInitialLanguage(),
   fallbackLng: "en",
-  ns: ["common", "sidebar", "main", "breadcrumb"],
+  ns: ["main"],
   defaultNS: "main",
   interpolation: {
     escapeValue: false,
