@@ -1,6 +1,7 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 "use client";
 
+import { useState } from "react";
 import { Control, FieldValues, Path } from "react-hook-form";
 import {
   FormField,
@@ -14,6 +15,8 @@ import { Input } from "@/components/ui/input";
 import { cn } from "../../lib/utils";
 import { Loader } from "lucide-react";
 
+type InputVariant = "default" | "underline";
+
 interface TextInputComponentProps<T extends FieldValues>
   extends Omit<React.InputHTMLAttributes<HTMLInputElement>, "name"> {
   name: Path<T>;
@@ -21,34 +24,68 @@ interface TextInputComponentProps<T extends FieldValues>
   control: Control<any>;
   loading?: boolean;
   description?: string;
-  /** Icon rendered inside the input on the left */
   leftIcon?: React.ReactNode;
-  /** Icon rendered inside the input on the right */
   rightIcon?: React.ReactNode;
+  variant?: InputVariant;
+  required?: boolean;
 }
 
-// Instead of an empty interface, explicitly pick the needed props
 type LoadingInputProps = Pick<
   TextInputComponentProps<any>,
-  "label" | "className" | "description" | "placeholder" | "disabled" | "type"
+  | "label"
+  | "className"
+  | "description"
+  | "placeholder"
+  | "disabled"
+  | "type"
+  | "variant"
 >;
 
-/**
- * Loading state component for text inputs.
- */
+const UNDERLINE_RESTING = "#00000026"; // black/15
+const UNDERLINE_FOCUS = "#a78bfa";
+
+const underlineInputClass = cn(
+  "border-0 rounded-none bg-transparent px-0 pb-3 text-lg shadow-none",
+  "placeholder:text-black/35",
+  "focus-visible:ring-0 focus-visible:ring-offset-0 focus-visible:outline-none"
+);
+
+const underlineLabelClass = "text-lg font-semibold text-[#0F1D07]";
+
 function LoadingInput({
   label,
   className,
   description,
+  variant = "default",
   ...props
 }: LoadingInputProps) {
+  const isUnderline = variant === "underline";
   return (
     <FormItem className={cn("opacity-50 pointer-events-none", className)}>
-      <FormLabel>{label}</FormLabel>
+      <FormLabel className={isUnderline ? underlineLabelClass : undefined}>
+        {label}
+      </FormLabel>
       <FormControl>
-        <div className="relative">
-          <Input disabled placeholder="Loading…" {...props} />
-          <div className="absolute inset-y-0 right-0 flex items-center pr-3">
+        <div
+          className="relative"
+          style={
+            isUnderline
+              ? { borderBottom: `2px solid ${UNDERLINE_RESTING}` }
+              : undefined
+          }
+        >
+          <Input
+            disabled
+            placeholder="Loading…"
+            className={isUnderline ? underlineInputClass : undefined}
+            {...props}
+          />
+          <div
+            className={cn(
+              "absolute inset-y-0 right-0 flex items-center",
+              isUnderline ? "pr-0" : "pr-3"
+            )}
+          >
             <Loader
               size={20}
               strokeWidth={1.5}
@@ -62,10 +99,6 @@ function LoadingInput({
   );
 }
 
-/**
- * Reusable text input component with optional loading state,
- * left and right icons, and reserved error space.
- */
 export function TextInput<T extends FieldValues>({
   name,
   label,
@@ -75,15 +108,22 @@ export function TextInput<T extends FieldValues>({
   leftIcon,
   rightIcon,
   className,
+  variant = "default",
+  required = false,
+  onFocus,
+  onBlur,
   ...inputProps
 }: TextInputComponentProps<T>) {
-  // Loading state
+  const isUnderline = variant === "underline";
+  const [isFocused, setIsFocused] = useState(false);
+
   if (loading) {
     return (
       <LoadingInput
         label={label}
         className={className}
         description={description}
+        variant={variant}
         {...inputProps}
       />
     );
@@ -95,16 +135,26 @@ export function TextInput<T extends FieldValues>({
       name={name}
       render={({ field, fieldState: { error } }) => (
         <FormItem className={className}>
-          <FormLabel>
+          <FormLabel className={isUnderline ? underlineLabelClass : undefined}>
             {label}
-            {error?.type === "required" && (
+            {(required || error?.type === "required") && (
               <span className="text-destructive ml-1">*</span>
             )}
           </FormLabel>
           <FormControl>
-            <div className="relative">
+            <div
+              className="relative transition-colors duration-200"
+              style={
+                isUnderline
+                  ? {
+                    borderBottom: `2px solid ${isFocused ? UNDERLINE_FOCUS : UNDERLINE_RESTING
+                      }`,
+                  }
+                  : undefined
+              }
+            >
               {leftIcon && (
-                <div className="absolute inset-y-0 left-0 flex items-center pl-3 ">
+                <div className="absolute inset-y-0 left-0 flex items-center pl-3">
                   {leftIcon}
                 </div>
               )}
@@ -112,15 +162,31 @@ export function TextInput<T extends FieldValues>({
                 placeholder={inputProps.placeholder}
                 {...field}
                 value={field.value ?? ""}
+                onFocus={(e) => {
+                  setIsFocused(true);
+                  onFocus?.(e);
+                  field.onBlur; // no-op, keeps field intact
+                }}
+                onBlur={(e) => {
+                  setIsFocused(false);
+                  field.onBlur();
+                  onBlur?.(e);
+                }}
                 className={cn(
-                  leftIcon && "pl-10",
-                  rightIcon && "pr-10",
-                  className
+                  isUnderline && underlineInputClass,
+                  isUnderline && isFocused && "placeholder:text-[#a78bfa]",
+                  leftIcon && (isUnderline ? "pl-6" : "pl-10"),
+                  rightIcon && (isUnderline ? "pr-6" : "pr-10")
                 )}
+                style={
+                  isUnderline && isFocused
+                    ? { color: undefined } // input text color untouched; placeholder handled by class below
+                    : undefined
+                }
                 {...inputProps}
               />
               {rightIcon && (
-                <div className="absolute inset-y-0 right-0 flex items-center pr-3 ">
+                <div className="absolute inset-y-0 right-0 flex items-center pr-3">
                   {rightIcon}
                 </div>
               )}

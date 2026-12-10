@@ -1,25 +1,35 @@
-import { Metadata } from "next";
-import ContactHero from "@/components/marketing/contact/ContactHero";
-import { ContactForm } from "@/components/marketing/ContactForm";
+"use client";
 
-export const metadata: Metadata = {
-  title: "Contact Us | NeXar",
-  description: "Get in touch with our team for inquiries, support, or partnerships.",
-};
+import BriefForm from "@/components/brief-form/BriefForm";
+import { AnimatedHeading } from "@/components/animations/AnimatedHeading";
+import StrokeWord from "@/components/animations/StrokeWord";
 
 export default function ContactPage() {
   return (
-    <main className="min-h-screen bg-black">
-      <ContactHero />
-      
-      <section className="pb-32 px-6 relative">
-        {/* Background Glow */}
-        <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-full max-w-3xl h-full max-h-[800px] bg-gradient-to-b from-purple-500/10 to-blue-500/10 rounded-full blur-[120px] pointer-events-none" />
-        
-        <div className="relative z-10">
-          <ContactForm />
-        </div>
-      </section>
-    </main>
+    <section className="container pb-4">
+      <div className="text-center">
+        <StrokeWord
+          as="h1"
+          word="CONTACT"
+          strokeColor="#0F1D07"
+          strokeWidth="2px"
+          fillPattern={[
+            "transparent",
+            "#0F1D07/50",
+            "transparent",
+            "black",
+            "transparent",
+            "#0F1D07/10",
+            "#0F1D07/80",
+          ]}
+          className="text-center text-5xl md:text-7xl lg:text-9xl font-extrabold tracking-tight max-md:mt-20" />
+        <AnimatedHeading
+          effect="splitReveal"
+          text="I’ve got a great feeling about this"
+          className="text-xl md:text-4xl xl:text-5xl"
+        />
+      </div>
+      <BriefForm />
+    </section>
   );
 }

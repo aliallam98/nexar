@@ -36,7 +36,7 @@ export function PasswordInput({
   ...inputProps
 }: PasswordInputProps) {
   const [showPassword, setShowPassword] = useState(false);
-  const { t } = useTranslation("auth");
+  const { t } = useTranslation();
 
   const togglePasswordVisibility = () => {
     setShowPassword(!showPassword);
