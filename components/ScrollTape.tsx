@@ -300,7 +300,7 @@ function AnimatedButton({
         {/* Fill background - animated with vanilla JS */}
         <div
           ref={backgroundRef}
-          className="absolute inset-0 bg-black rounded-full"
+          className="absolute inset-0   rounded-full"
           style={{
             transform: "translateY(100%)", // Initial position at bottom
           }}
@@ -478,7 +478,7 @@ export default function Component() {
       </div>
 
       {/* Debug info - fixed position */}
-      <div className="fixed bottom-4 left-4 bg-black/80 text-white px-4 py-2 rounded-lg text-sm z-50">
+      <div className="fixed bottom-4 left-4  /80 text-white px-4 py-2 rounded-lg text-sm z-50">
         <div>Scroll velocity: {Math.abs(scrollVelocity).toFixed(1)}</div>
         <div>
           Direction:{" "}

@@ -6,6 +6,12 @@ import React, {
   forwardRef,
 } from "react";
 import { gsap } from "gsap";
+import { ScrollTrigger } from "gsap/ScrollTrigger";
+import { cn } from "@/lib/utils";
+
+if (typeof window !== "undefined") {
+  gsap.registerPlugin(ScrollTrigger);
+}
 
 // Define all available effect types
 export type HeadingEffect =
@@ -30,6 +36,7 @@ export interface HeadingEffectsProps {
   effect?: HeadingEffect;
   /** Additional CSS classes */
   className?: string;
+  wrapperClassName?:string
   /** Animation delay in seconds */
   delay?: number;
   /** Animation duration in seconds */
@@ -38,11 +45,19 @@ export interface HeadingEffectsProps {
   isActive?: boolean;
   /** Callback when animation completes */
   onComplete?: () => void;
+  /** If true, waits until the heading scrolls into view before animating (fires once) */
+  triggerOnScroll?: boolean;
+  /** ScrollTrigger "start" position, e.g. "top 80%" */
+  scrollStart?: string;
+  /** Show ScrollTrigger markers for debugging */
+  scrollMarkers?: boolean;
 }
 
 export interface AnimatedHeadingRef {
   trigger: () => void;
   reset: () => void;
+  /** Manually re-check ScrollTrigger positions (e.g. after layout shifts) */
+  refreshScrollTrigger: () => void;
 }
 
 export const AnimatedHeading = forwardRef<
@@ -54,17 +69,23 @@ export const AnimatedHeading = forwardRef<
       text = "Award Winning Design",
       effect = "fadeSlideUp",
       className = "",
+      wrapperClassName = "",
       delay = 0,
       duration = 1,
       isActive = true,
       onComplete,
+      triggerOnScroll = false,
+      scrollStart = "top 85%",
+      scrollMarkers = false,
     },
     ref
   ) => {
+    const wrapperRef = useRef<HTMLDivElement>(null);
     const headingRef = useRef<HTMLHeadingElement>(null);
     const overlayRef = useRef<HTMLDivElement>(null);
     const charsRef = useRef<HTMLSpanElement[]>([]);
     const timelineRef = useRef<gsap.core.Timeline | null>(null);
+    const scrollTriggerRef = useRef<ScrollTrigger | null>(null);
 
     const runAnimation = () => {
       const heading = headingRef.current;
@@ -91,8 +112,7 @@ export const AnimatedHeading = forwardRef<
           .split("")
           .map(
             (char, i) =>
-              `<span key="${i}" style="display: inline-block; opacity: 0;">${
-                char === " " ? "&nbsp;" : char
+              `<span key="${i}" style="display: inline-block; opacity: 0;">${char === " " ? "&nbsp;" : char
               }</span>`
           )
           .join("");
@@ -134,7 +154,7 @@ export const AnimatedHeading = forwardRef<
           });
           break;
 
-        case "splitReveal":
+        case "splitReveal": {
           const words = text.split(" ");
           heading.innerHTML = words
             .map(
@@ -152,6 +172,7 @@ export const AnimatedHeading = forwardRef<
             ease: "power3.out",
           });
           break;
+        }
 
         case "charReveal":
           tl.to(charsRef.current, {
@@ -335,26 +356,47 @@ export const AnimatedHeading = forwardRef<
     useImperativeHandle(ref, () => ({
       trigger: runAnimation,
       reset: resetAnimation,
+      refreshScrollTrigger: () => ScrollTrigger.refresh(),
     }));
 
     useEffect(() => {
-      if (isActive) {
-        runAnimation();
-      } else {
+      if (!isActive) {
         resetAnimation();
+        return;
+      }
+
+      if (triggerOnScroll) {
+        if (headingRef.current) {
+          gsap.set(headingRef.current, { opacity: 0 });
+        }
+
+        scrollTriggerRef.current = ScrollTrigger.create({
+          trigger: wrapperRef.current,
+          start: scrollStart,
+          once: true,
+          markers: scrollMarkers,
+          onEnter: runAnimation,
+        });
+      } else {
+        runAnimation();
       }
 
       return () => {
         if (timelineRef.current) {
           timelineRef.current.kill();
         }
+        if (scrollTriggerRef.current) {
+          scrollTriggerRef.current.kill();
+          scrollTriggerRef.current = null;
+        }
       };
-    }, [text, effect, delay, duration, isActive]);
+    }, [text, effect, delay, duration, isActive, triggerOnScroll, scrollStart, scrollMarkers]);
 
     const baseClasses = "text-6xl font-bold mb-8 relative";
 
     return (
-      <div className="relative inline-block">
+      <div ref={wrapperRef} className=
+      {cn("relative block", wrapperClassName)}>
         <h1
           ref={headingRef}
           className={`${baseClasses} ${className}`}
@@ -368,7 +410,7 @@ export const AnimatedHeading = forwardRef<
         {effect === "revealCover" && (
           <div
             ref={overlayRef}
-            className="absolute inset-0 bg-black"
+            className="absolute inset-0  "
             style={{ transformOrigin: "left center" }}
           />
         )}

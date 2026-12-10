@@ -1,12 +1,11 @@
 "use client";
 
-import { useRef } from "react";
+import { useRef, forwardRef } from "react";
 import gsap from "gsap";
 import { useGSAP } from "@gsap/react";
 import { cva, type VariantProps } from "class-variance-authority";
 import { cn } from "../../lib/utils";
 
-// Variants + sizes
 const animatedButtonVariants = cva(
   "relative inline-flex items-center justify-center font-semibold leading-tight tracking-[-0.01em] gap-1.5 overflow-hidden rounded-full transition-colors duration-150 ease-[cubic-bezier(0.77,0,0.175,1)]",
   {
@@ -42,102 +41,111 @@ interface AnimatedButtonProps
   effectColor?: string;
 }
 
-export const AnimatedButton: React.FC<AnimatedButtonProps> = ({
-  children,
-  variant,
-  size,
-  className,
-  effectColor,
-  ...props
-}) => {
-  const buttonRef = useRef<HTMLButtonElement | null>(null);
-  const flairRef = useRef<HTMLSpanElement | null>(null);
+export const AnimatedButton = forwardRef<HTMLButtonElement, AnimatedButtonProps>(
+  ({ children, variant, size, className, effectColor, ...props }, ref) => {
+    // Internal ref for GSAP — merged with the forwarded ref below
+    const internalRef = useRef<HTMLButtonElement | null>(null);
+    const flairRef = useRef<HTMLSpanElement | null>(null);
 
-  useGSAP(() => {
-    const button = buttonRef.current;
-    const flair = flairRef.current;
-    if (!button || !flair) return;
+    useGSAP(() => {
+      const button = internalRef.current;
+      const flair = flairRef.current;
+      if (!button || !flair) return;
 
-    const xSet = gsap.quickSetter(flair, "xPercent");
-    const ySet = gsap.quickSetter(flair, "yPercent");
+      const xSet = gsap.quickSetter(flair, "xPercent");
+      const ySet = gsap.quickSetter(flair, "yPercent");
 
-    const getXY = (e: MouseEvent) => {
-      const { left, top, width, height } = button.getBoundingClientRect();
-      const xTransformer = gsap.utils.pipe(
-        gsap.utils.mapRange(0, width, 0, 100),
-        gsap.utils.clamp(0, 100)
-      );
-      const yTransformer = gsap.utils.pipe(
-        gsap.utils.mapRange(0, height, 0, 100),
-        gsap.utils.clamp(0, 100)
-      );
-      return {
-        x: xTransformer(e.clientX - left),
-        y: yTransformer(e.clientY - top),
+      const getXY = (e: MouseEvent) => {
+        const { left, top, width, height } = button.getBoundingClientRect();
+        const xTransformer = gsap.utils.pipe(
+          gsap.utils.mapRange(0, width, 0, 100),
+          gsap.utils.clamp(0, 100)
+        );
+        const yTransformer = gsap.utils.pipe(
+          gsap.utils.mapRange(0, height, 0, 100),
+          gsap.utils.clamp(0, 100)
+        );
+        return {
+          x: xTransformer(e.clientX - left),
+          y: yTransformer(e.clientY - top),
+        };
       };
-    };
 
-    const handleEnter = (e: MouseEvent) => {
-      const { x, y } = getXY(e);
-      xSet(x);
-      ySet(y);
-      gsap.to(flair, { scale: 1, duration: 0.4, ease: "power2.out" });
-    };
+      const handleEnter = (e: MouseEvent) => {
+        const { x, y } = getXY(e);
+        xSet(x);
+        ySet(y);
+        gsap.to(flair, { scale: 1, duration: 0.4, ease: "power2.out" });
+      };
 
-    const handleLeave = (e: MouseEvent) => {
-      const { x, y } = getXY(e);
-      gsap.killTweensOf(flair);
-      gsap.to(flair, {
-        xPercent: x > 90 ? x + 20 : x < 10 ? x - 20 : x,
-        yPercent: y > 90 ? y + 20 : y < 10 ? y - 20 : y,
-        scale: 0,
-        duration: 0.3,
-        ease: "power2.out",
-      });
-    };
+      const handleLeave = (e: MouseEvent) => {
+        const { x, y } = getXY(e);
+        gsap.killTweensOf(flair);
+        gsap.to(flair, {
+          xPercent: x > 90 ? x + 20 : x < 10 ? x - 20 : x,
+          yPercent: y > 90 ? y + 20 : y < 10 ? y - 20 : y,
+          scale: 0,
+          duration: 0.3,
+          ease: "power2.out",
+        });
+      };
 
-    const handleMove = (e: MouseEvent) => {
-      const { x, y } = getXY(e);
-      gsap.to(flair, {
-        xPercent: x,
-        yPercent: y,
-        duration: 0.4,
-        ease: "power2",
-      });
-    };
+      const handleMove = (e: MouseEvent) => {
+        const { x, y } = getXY(e);
+        gsap.to(flair, {
+          xPercent: x,
+          yPercent: y,
+          duration: 0.4,
+          ease: "power2",
+        });
+      };
 
-    button.addEventListener("mouseenter", handleEnter);
-    button.addEventListener("mouseleave", handleLeave);
-    button.addEventListener("mousemove", handleMove);
+      button.addEventListener("mouseenter", handleEnter);
+      button.addEventListener("mouseleave", handleLeave);
+      button.addEventListener("mousemove", handleMove);
 
-    return () => {
-      button.removeEventListener("mouseenter", handleEnter);
-      button.removeEventListener("mouseleave", handleLeave);
-      button.removeEventListener("mousemove", handleMove);
-    };
-  }, []);
+      return () => {
+        button.removeEventListener("mouseenter", handleEnter);
+        button.removeEventListener("mouseleave", handleLeave);
+        button.removeEventListener("mousemove", handleMove);
+      };
+    }, []);
 
-  return (
-    <button
-      ref={buttonRef}
-      className={cn(animatedButtonVariants({ variant, size, className }))}
-      {...props}
-    >
-      {/* flair background */}
-      <span
-        ref={flairRef}
-        className="absolute inset-0 scale-0 origin-top-left will-change-transform"
+    return (
+      <button
+        // Merge the internal GSAP ref with the forwarded ref from the parent
+        ref={(node) => {
+          internalRef.current = node;
+          if (typeof ref === "function") {
+            ref(node);
+          } else if (ref) {
+            ref.current = node;
+          }
+        }}
+        className={cn(
+          animatedButtonVariants({ variant, size, className }),
+          "cursor-pointer"
+        )}
+        {...props}
       >
+        {/* flair background */}
         <span
-          className={cn(
-            "absolute top-0 left-0 w-[170%] aspect-square rounded-full  -translate-x-1/2 -translate-y-1/2 pointer-events-none",
-            effectColor ?? "bg-white"
-          )}
-        />
-      </span>
+          ref={flairRef}
+          className="absolute inset-0 scale-0 origin-top-left will-change-transform"
+        >
+          <span
+            className={cn(
+              "absolute top-0 start-0 w-[170%] aspect-square rounded-full -translate-x-1/2 -translate-y-1/2 pointer-events-none",
+              effectColor ?? "bg-white"
+            )}
+          />
+        </span>
 
-      {/* label */}
-      <span className="relative">{children}</span>
-    </button>
-  );
-};
+        {/* label */}
+        <span className="relative flex items-center">{children}</span>
+      </button>
+    );
+  }
+);
+
+AnimatedButton.displayName = "AnimatedButton";
