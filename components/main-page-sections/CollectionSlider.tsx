@@ -102,8 +102,8 @@ const CollectionSlider = () => {
           }}
           //   pagination={{
           //     clickable: true,
-          //     bulletClass: "swiper-pagination-bullet !bg-black/40",
-          //     bulletActiveClass: "swiper-pagination-bullet-active !bg-black",
+          //     bulletClass: "swiper-pagination-bullet ! /40",
+          //     bulletActiveClass: "swiper-pagination-bullet-active ! ",
           //   }}
         >
           {collections.map((col) => (
@@ -134,7 +134,7 @@ const CollectionSlider = () => {
             className={`collection-prev-btn border-none pointer-events-auto flex items-center justify-center w-12 h-12 rounded-full transition-all absolute left-10 ${
               isBeginning
                 ? "opacity-0 pointer-events-none"
-                : "bg-black/80 hover:bg-black/20"
+                : " /80 hover: /20"
             }`}
             aria-label="Previous collection"
           >
@@ -144,7 +144,7 @@ const CollectionSlider = () => {
             className={`collection-next-btn border-none pointer-events-auto flex items-center justify-center w-12 h-12 rounded-full transition-all absolute right-10 ${
               isEnd
                 ? "opacity-0 pointer-events-none"
-                : "bg-black/80 hover:bg-black/20"
+                : " /80 hover: /20"
             }`}
             aria-label="Next collection"
           >

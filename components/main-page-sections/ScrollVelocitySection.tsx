@@ -14,7 +14,7 @@ const ScrollVelocitySection = () => {
           direction="right"
         />
       </div>
-      <div className="rotate-6 origin-center bg-black/20 backdrop-blur-sm text-white py-6">
+      <div className="rotate-6 origin-center  /20 backdrop-blur-sm text-white py-6">
         <ScrollVelocity
           texts={textsArr}
           className="custom-scroll-text"

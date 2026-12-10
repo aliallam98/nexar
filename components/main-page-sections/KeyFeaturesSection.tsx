@@ -73,7 +73,7 @@ export const KeyFeaturesSection = () => {
   });
 
   return (
-    <section ref={ref} className="relative py-32 overflow-hidden bg-black">
+    <section ref={ref} className="relative py-32 overflow-hidden  ">
       {/* Animated background */}
       <div className="absolute inset-0 opacity-30">
         <div 
@@ -168,7 +168,7 @@ export const KeyFeaturesSection = () => {
                   {/* Icon */}
                   <div className="mb-6">
                     <div className={`inline-flex items-center justify-center w-14 h-14 rounded-xl bg-gradient-to-br ${feature.color} p-0.5 group-hover:scale-110 transition-transform duration-300`}>
-                      <div className="w-full h-full rounded-xl bg-black flex items-center justify-center">
+                      <div className="w-full h-full rounded-xl   flex items-center justify-center">
                         <feature.icon className={`w-7 h-7 bg-gradient-to-br ${feature.color} bg-clip-text text-transparent`} />
                       </div>
                     </div>

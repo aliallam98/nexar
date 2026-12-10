@@ -18,7 +18,7 @@ export const NewsletterHeroSection = () => {
             placeholder="Enter your email address"
             className="p-4 w-full outline-none placeholder-gray-500"
           />
-          <button className="bg-black px-12 py-4 text-white rounded-md max-sm:w-full hover:bg-gray-800 transition-colors duration-200">
+          <button className="  px-12 py-4 text-white rounded-md max-sm:w-full hover:bg-gray-800 transition-colors duration-200">
             Subscribe
           </button>
         </div>

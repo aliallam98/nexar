@@ -64,7 +64,7 @@ export function HeroSlider({
               className="h-full w-full bg-cover bg-center bg-no-repeat"
               style={{ backgroundImage: `url(${slide.image})` }}
             >
-              <div className="absolute inset-0 bg-black/40 px-10">
+              <div className="absolute inset-0  /40 px-10">
                 <div className="absolute bottom-26 md:bottom-40 left-5 right-5 flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
                   {!withAnimatedHeading && (
                     <h1 className="text-3xl sm:text-4xl md:text-5xl font-bold text-white max-w-lg">
@@ -85,7 +85,7 @@ export function HeroSlider({
 
                   <AnimatedButton
                     className="bg-white text-black hover:text-white rounded-full px-4 py-2 sm:px-6 sm:py-3 font-medium transition-colors flex-shrink-0"
-                    effectColor="bg-black text-white"
+                    effectColor="  text-white"
                   >
                     Shop Headphones
                   </AnimatedButton>

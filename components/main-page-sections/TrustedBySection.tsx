@@ -112,7 +112,7 @@ export const TrustedBySection = () => {
   }, { scope: containerRef });
 
   return (
-    <section ref={containerRef} className="relative py-24 overflow-hidden bg-black">
+    <section ref={containerRef} className="relative py-24 overflow-hidden  ">
       {/* Gradient orbs background */}
       <div className="absolute inset-0 overflow-hidden pointer-events-none">
         <div className="absolute top-1/4 -left-48 w-96 h-96 bg-violet-500/20 rounded-full blur-3xl" />
