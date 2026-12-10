@@ -1,10 +1,11 @@
 import i18nConfig from "../../../i18nConfig";
-import Footer from "@/components/footer/Footer";
 
 import type { Metadata } from "next";
 
 import "../globals.css";
-import { Navbar } from "@/components/navbar/navbar";
+import Navbar from "@/components/navbar";
+import Footer from "./Footer";
+import { Logo } from "@/components/Logo";
 
 export const metadata: Metadata = {
   title: "Create Next App",
@@ -38,10 +39,13 @@ export default async function RootLayout(props: { children: React.ReactNode }) {
   const { children } = props;
 
   return (
-      <div className="relative flex min-h-screen flex-col bg-black">
-        <Navbar />
-        <main className="flex-1">{children}</main>
-        <Footer />
+    <div className="relative flex min-h-screen flex-col pt-12 md:pt-32">
+      <div id="site-logo" className="absolute top-10 left-1/2 -translate-1/2 flex justify-center items-center">
+        <Logo />
       </div>
+      <Navbar />
+      <main className="flex-1 ">{children}</main>
+      <Footer />
+    </div>
   );
 }

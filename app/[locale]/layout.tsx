@@ -8,7 +8,7 @@ import ApolloProviderWrapper from "../../apollo/ApolloProviderWrapper";
 
 import "./globals.css";
 
-const i18nNamespaces = ["auth", "common", "main", "breadcrumb", "sidebar"];
+const i18nNamespaces = ["main"];
 
 export default async function layout({
   children,
@@ -22,7 +22,7 @@ export default async function layout({
 
   return (
     <html lang={locale} dir={dir(locale)} suppressHydrationWarning>
-      <body>
+      <body suppressHydrationWarning>
         <AuthProvider>
           <ApolloProviderWrapper>
             <LanguageProvider
